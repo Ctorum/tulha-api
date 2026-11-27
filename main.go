@@ -21,11 +21,7 @@ func main() {
 	log.Println("Starting: all init done, binding server")
 
 	r := gin.Default()
-	r.Use(cors.New(cors.Config{
-		AllowOrigins: origins(),
-		AllowMethods: []string{"GET", "PUT", "POST", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Content-Type"},
-	}))
+	r.Use(cors.New(corsConfig()))
 
 	api.SetupRoutes(r.Group(""))
 
@@ -34,6 +30,17 @@ func main() {
 		port = "8080"
 	}
 	log.Fatal(r.Run(":" + port))
+}
+
+// corsConfig allows the explicit origins from CORS_ORIGIN, including patterns
+// with a single "*" (e.g. http://10.1.14.*:3000) for LAN access.
+func corsConfig() cors.Config {
+	return cors.Config{
+		AllowOrigins:  origins(),
+		AllowMethods:  []string{"GET", "PUT", "POST", "DELETE", "OPTIONS"},
+		AllowHeaders:  []string{"Content-Type"},
+		AllowWildcard: true,
+	}
 }
 
 // origins reads CORS_ORIGIN as a comma-separated list, ignoring blanks.
