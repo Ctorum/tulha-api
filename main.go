@@ -22,7 +22,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(cors.New(cors.Config{
-		AllowOrigins: strings.Split(os.Getenv("CORS_ORIGIN"), ","),
+		AllowOrigins: origins(),
 		AllowMethods: []string{"GET", "PUT", "POST", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{"Content-Type"},
 	}))
@@ -34,4 +34,15 @@ func main() {
 		port = "8080"
 	}
 	log.Fatal(r.Run(":" + port))
+}
+
+// origins reads CORS_ORIGIN as a comma-separated list, ignoring blanks.
+func origins() []string {
+	var out []string
+	for _, o := range strings.Split(os.Getenv("CORS_ORIGIN"), ",") {
+		if o = strings.TrimSpace(o); o != "" {
+			out = append(out, o)
+		}
+	}
+	return out
 }
