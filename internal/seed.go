@@ -17,7 +17,7 @@ import (
 type seedItem struct {
 	name, place, section, unit string
 	qty, min                   float64
-	days                       *int // dias até vencer (relativo a hoje)
+	days                       *int
 }
 
 func d(n int) *int { return &n }
@@ -43,7 +43,6 @@ var demoItems = []seedItem{
 
 func newID(prefix string) string { return typeid.MustGenerate(prefix).String() }
 
-// SeedDemo insere a casa de exemplo se SEED_DEMO=true e não há itens.
 func SeedDemo() {
 	if os.Getenv("SEED_DEMO") != "true" {
 		return
@@ -81,9 +80,8 @@ func SeedDemo() {
 		Name:        "Bananas", Section: "Hortifrúti", Qty: 1,
 	})
 
-	// ~10 semanas de histórico (a semana atual vai até agora).
 	var evs []events.Event
-	// descartes saem mais de Hortifrúti/Laticínios: esses itens entram duas vezes no pool.
+
 	var wasteCandidates []items.Item
 	for _, it := range its {
 		wasteCandidates = append(wasteCandidates, it)

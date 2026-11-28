@@ -18,10 +18,8 @@ type ItemInput struct {
 	Expires *string `json:"expires"`
 }
 
-// Round2 arredonda para 2 casas decimais.
 func Round2(v float64) float64 { return math.Round(v*100) / 100 }
 
-// ValidExpires aceita nil ou uma data "YYYY-MM-DD" válida.
 func ValidExpires(e *string) error {
 	if e == nil {
 		return nil

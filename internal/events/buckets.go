@@ -9,7 +9,6 @@ import (
 
 const dateFmt = "2006-01-02"
 
-// Tz é o fuso das agregações.
 func Tz() *time.Location {
 	loc, err := time.LoadLocation("America/Sao_Paulo")
 	if err != nil {
@@ -18,9 +17,6 @@ func Tz() *time.Location {
 	return loc
 }
 
-// BuildBuckets devolve count buckets cronológicos (vazios) terminando no
-// período que contém now. Semana começa na segunda; mês é o calendário.
-// end é inclusivo (domingo / último dia do mês).
 func BuildBuckets(period string, count int, now time.Time, loc *time.Location) []BucketOut {
 	n := now.In(loc)
 	var cur time.Time
@@ -47,8 +43,6 @@ func BuildBuckets(period string, count int, now time.Time, loc *time.Location) [
 	return out
 }
 
-// Aggregate preenche os buckets (contagem de eventos por data local) e monta
-// o totals e o top 10 (por lower(name)+unit) apenas com eventos dentro do intervalo.
 func Aggregate(evs []Event, buckets []BucketOut, loc *time.Location) ([]BucketOut, []TopOut, TotalsOut) {
 	var totals TotalsOut
 	top := map[string]*TopOut{}
@@ -65,7 +59,7 @@ func Aggregate(evs []Event, buckets []BucketOut, loc *time.Location) ([]BucketOu
 			t = &TopOut{Unit: e.Unit}
 			top[key] = t
 		}
-		if e.OccurredAt.After(last[key]) { // nome/seção do evento mais recente
+		if e.OccurredAt.After(last[key]) {
 			last[key], t.Name, t.Section = e.OccurredAt, e.Name, e.Section
 		}
 		if e.Kind == KindUsed {

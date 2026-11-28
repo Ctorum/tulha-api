@@ -13,10 +13,6 @@ const tokenTTL = 30 * 24 * time.Hour
 
 var jwtSecret []byte
 
-// MustInitJWT lê JWT_SECRET do ambiente e encerra o processo se faltar,
-// igual ao InitDatabase falhando rápido quando DATABASE_DSN está errado.
-// minSecretLen força um segredo com entropia mínima razoável (256 bits em
-// ASCII) — um segredo curto permite forjar tokens por força bruta offline.
 const minSecretLen = 32
 
 func MustInitJWT() {
@@ -33,8 +29,6 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-// GenerateToken emite um token para userID. householdID/role ficam vazios
-// até o usuário criar ou entrar em uma tulha.
 func GenerateToken(userID, householdID, role string) (string, error) {
 	now := time.Now()
 	claims := Claims{

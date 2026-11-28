@@ -35,10 +35,6 @@ func doGet(t *testing.T, r *gin.Engine, path, bearer string) *httptest.ResponseR
 	return w
 }
 
-// stubMembership faz lookupMembership responder como se o banco tivesse essa
-// associação (ou nenhuma, se ok=false), e devolve a implementação original no
-// fim do teste. RequireAuth nunca é testado contra um banco de verdade aqui —
-// só contra o que lookupMembership diz que é a associação atual.
 func stubMembership(t *testing.T, m Membership, ok bool) {
 	t.Helper()
 	original := lookupMembership
@@ -98,8 +94,7 @@ func TestRequireHousehold_WithHousehold(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 	stubMembership(t, Membership{HouseholdID: "house_1", Role: RoleMember}, true)
-	// O token nem precisa carregar household/role — RequireAuth ignora os
-	// claims e usa só o que lookupMembership (o banco, em produção) disser.
+
 	tok, _ := GenerateToken("usr_1", "", "")
 	w := doGet(t, setupTestRouter(), "/household-only", tok)
 	if w.Code != http.StatusOK {
@@ -129,9 +124,6 @@ func TestRequireOwner_OwnerAllowed(t *testing.T) {
 	}
 }
 
-// Prova central do requisito de segurança: a assinatura é verificada de
-// verdade, não só decodificada — um token com a assinatura adulterada nunca
-// passa, mesmo que o payload pareça válido.
 func TestRequireAuth_TamperedToken(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
@@ -143,12 +135,6 @@ func TestRequireAuth_TamperedToken(t *testing.T) {
 	}
 }
 
-// Segunda prova central: household_id/role vêm da associação atual (banco),
-// nunca do claim do token nem de um parâmetro da request. Um token emitido
-// para house_A, mas cuja associação no banco já mudou para house_B (ex: saiu
-// de uma tulha e entrou em outra depois do token ter sido emitido), deve
-// valer house_B — e tentar injetar house_C pela query string não deve ter
-// efeito nenhum.
 func TestRequireAuth_HouseholdComesFromCurrentMembershipNotToken(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
@@ -179,13 +165,10 @@ func TestRequireAuth_HouseholdComesFromCurrentMembershipNotToken(t *testing.T) {
 	}
 }
 
-// Um membro removido (associação apagada do banco) perde o acesso mesmo com
-// um token ainda não expirado — é exatamente o cenário que motivou trocar a
-// fonte de household_id/role do claim pra uma consulta sempre fresca.
 func TestRequireHousehold_RevokedMembershipLosesAccess(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
-	stubMembership(t, Membership{}, false) // membro já foi removido
+	stubMembership(t, Membership{}, false)
 	tok, _ := GenerateToken("usr_1", "house_1", RoleMember)
 	w := doGet(t, setupTestRouter(), "/household-only", tok)
 	if w.Code != http.StatusForbidden {

@@ -15,8 +15,6 @@ func SetupRoutes(r *gin.RouterGroup) {
 	auth.AuthRoutes(r.Group("/auth"))
 	auth.HouseholdRoutes(r.Group("/households"))
 
-	// Toda rota de dados exige um token válido com tulha associada; cada
-	// handler lê o household_id do contexto, nunca de entrada do cliente.
 	data := r.Group("", auth.RequireAuth(), auth.RequireHousehold())
 	items.ItemRoutes(data.Group("/items"))
 	shopping.ListRoutes(data.Group("/list"))
@@ -28,14 +26,14 @@ func SetupRoutes(r *gin.RouterGroup) {
 }
 
 func Migrate() {
-	// auth antes dos modelos de dados: items/list/events têm FK pra households.
+
 	if err := infra.DB.AutoMigrate(
 		&auth.User{}, &auth.Household{}, &auth.Membership{},
 		&items.Item{}, &shopping.ListEntry{}, &events.Event{},
 	); err != nil {
 		panic(err)
 	}
-	// AutoMigrate cria o índice declarado na tag (idx_events_occurred_at).
+
 }
 
 func GetStateService(c *gin.Context) {

@@ -15,7 +15,7 @@ type Item struct {
 	Qty         float64        `json:"qty" gorm:"type:numeric(10,2);not null;default:0"`
 	Unit        string         `json:"unit" gorm:"not null;default:''"`
 	Min         float64        `json:"min" gorm:"type:numeric(10,2);not null;default:0"`
-	Expires     *string        `json:"expires" gorm:"type:text"` // "YYYY-MM-DD"
+	Expires     *string        `json:"expires" gorm:"type:text"`
 	infra.TimestampMixin
 }
 

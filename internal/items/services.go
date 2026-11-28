@@ -37,9 +37,7 @@ func UpsertItemService(c *gin.Context) {
 		Name:        in.Name, Place: in.Place, Section: in.Section,
 		Qty: Round2(in.Qty), Unit: in.Unit, Min: Round2(in.Min), Expires: in.Expires,
 	}
-	// O WHERE no DO UPDATE impede que um id colidindo com o de outra tulha
-	// sobrescreva o item dela: se o conflito for de outra tulha, a
-	// atualização simplesmente não acontece (0 linhas afetadas).
+
 	err := infra.DB.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "id"}},
 		DoUpdates: clause.AssignmentColumns([]string{"name", "place", "section", "qty", "unit", "min", "expires", "updated_at"}),

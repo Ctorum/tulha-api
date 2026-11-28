@@ -34,8 +34,6 @@ func main() {
 	log.Fatal(r.Run(":" + port))
 }
 
-// corsConfig allows the explicit origins from CORS_ORIGIN, including patterns
-// with a single "*" (e.g. http://10.1.14.*:3000) for LAN access.
 func corsConfig() cors.Config {
 	return cors.Config{
 		AllowOrigins:  origins(),
@@ -45,7 +43,6 @@ func corsConfig() cors.Config {
 	}
 }
 
-// origins reads CORS_ORIGIN as a comma-separated list, ignoring blanks.
 func origins() []string {
 	var out []string
 	for _, o := range strings.Split(os.Getenv("CORS_ORIGIN"), ",") {
