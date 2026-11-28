@@ -8,12 +8,14 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	api "tulha-api/internal"
+	"tulha-api/internal/auth"
 	"tulha-api/internal/infra"
 )
 
 func main() {
 	log.Println("Starting: loading settings")
 	api.LoadSettings()
+	auth.MustInitJWT()
 	log.Println("Starting: connecting to database")
 	infra.InitDatabase()
 	api.Migrate()
