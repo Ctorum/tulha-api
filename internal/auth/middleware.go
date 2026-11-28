@@ -29,15 +29,29 @@ func RequireAuth() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		claims, err := ParseToken(parts[1])
-		if err != nil {
-			infra.Fail(c, http.StatusUnauthorized, "Token inválido ou expirado", err)
-			c.Abort()
-			return
-		}
-		c.Set(CtxUserID, claims.Subject)
 
-		if m, err := lookupMembership(claims.Subject); err == nil {
+		var userID string
+		if strings.HasPrefix(parts[1], apiTokenPrefix) {
+			token, err := lookupApiToken(hashApiToken(parts[1]))
+			if err != nil {
+				infra.Fail(c, http.StatusUnauthorized, "Token inválido ou expirado", err)
+				c.Abort()
+				return
+			}
+			userID = token.UserID
+			touchApiToken(token.ID)
+		} else {
+			claims, err := ParseToken(parts[1])
+			if err != nil {
+				infra.Fail(c, http.StatusUnauthorized, "Token inválido ou expirado", err)
+				c.Abort()
+				return
+			}
+			userID = claims.Subject
+		}
+		c.Set(CtxUserID, userID)
+
+		if m, err := lookupMembership(userID); err == nil {
 			c.Set(CtxHouseholdID, m.HouseholdID)
 			c.Set(CtxRole, m.Role)
 		} else {
