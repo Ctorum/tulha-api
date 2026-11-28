@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gin-contrib/cors"
@@ -55,5 +56,30 @@ func TestCORSConfig(t *testing.T) {
 		if tc.want == http.StatusOK && tc.origin != "" && w.Header().Get("Access-Control-Allow-Origin") != tc.origin {
 			t.Errorf("origin %q: Access-Control-Allow-Origin = %q", tc.origin, w.Header().Get("Access-Control-Allow-Origin"))
 		}
+	}
+}
+
+// Regressão: toda rota autenticada recebe o header Authorization, então o
+// preflight precisa liberá-lo — senão o navegador bloqueia a chamada real
+// antes dela sair (curl não reproduz isso, só um browser de verdade aplica
+// CORS, por isso esse bug passou despercebido até ser testado num browser).
+func TestCORSConfig_AllowsAuthorizationHeader(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	t.Setenv("CORS_ORIGIN", "http://localhost:3000")
+
+	r := gin.New()
+	r.Use(cors.New(corsConfig()))
+	r.GET("/state", func(c *gin.Context) { c.Status(http.StatusOK) })
+
+	req := httptest.NewRequest(http.MethodOptions, "/state", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	req.Header.Set("Access-Control-Request-Method", "GET")
+	req.Header.Set("Access-Control-Request-Headers", "authorization")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	allowed := w.Header().Get("Access-Control-Allow-Headers")
+	if !strings.Contains(strings.ToLower(allowed), "authorization") {
+		t.Fatalf("Access-Control-Allow-Headers = %q, precisa incluir authorization (senão o navegador bloqueia toda chamada autenticada)", allowed)
 	}
 }

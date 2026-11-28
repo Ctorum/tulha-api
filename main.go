@@ -40,7 +40,7 @@ func corsConfig() cors.Config {
 	return cors.Config{
 		AllowOrigins:  origins(),
 		AllowMethods:  []string{"GET", "PUT", "POST", "DELETE", "OPTIONS"},
-		AllowHeaders:  []string{"Content-Type"},
+		AllowHeaders:  []string{"Content-Type", "Authorization"},
 		AllowWildcard: true,
 	}
 }
