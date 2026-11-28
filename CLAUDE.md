@@ -10,6 +10,10 @@ Toda rota de dados (`/items`, `/list`, `/events`, `/consumption`, `/state`) exig
 
 `items`/`shopping`/`events` protegem upserts com `ON CONFLICT ... WHERE household_id = ?`: um TypeID gerado no cliente que colida com o de outra tulha nunca sobrescreve nem vaza o dado alheio (a chamada simplesmente não afeta nenhuma linha, e o handler responde 409).
 
+## Tokens de API pessoais
+
+Além do JWT de login (30 dias, pensado pra sessão do app), `POST /auth/tokens` gera um token de longa duração pro próprio usuário usar em integrações (ex.: o MCP remoto) — formato `tulha_<40 hex>`, só o `ApiToken.TokenHash` (SHA-256) fica salvo, o valor bruto só aparece uma vez, na resposta do create. `RequireAuth` reconhece os dois formatos pelo prefixo (`tulha_` → API token; qualquer outra coisa → JWT) e, em qualquer um dos casos, resolve `household_id`/`role` do mesmo jeito — consultando a `Membership` atual, nunca cacheada em lugar nenhum. Revogar um token (`DELETE /auth/tokens/:id`) corta o acesso na próxima request, sem esperar expiração nenhuma, porque não existe cache: cada request bate no banco pra achar o token pelo hash.
+
 ## Deploy
 
 A VM roda Dokploy sem API nem dashboard expostos publicamente (só `127.0.0.1:3000`). Por isso o deploy automático não usa webhook: `.github/workflows/deploy.yml` faz SSH, a cada push em `main`, num usuário dedicado (`tulha-api-deploy`) cujo forced command fala direto com a API do Dokploy pra apontar a branch, disparar o build e conferir `GET /health` no final.

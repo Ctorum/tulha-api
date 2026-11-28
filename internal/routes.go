@@ -13,6 +13,7 @@ import (
 
 func SetupRoutes(r *gin.RouterGroup) {
 	auth.AuthRoutes(r.Group("/auth"))
+	auth.TokenRoutes(r.Group("/auth/tokens"))
 	auth.HouseholdRoutes(r.Group("/households"))
 
 	data := r.Group("", auth.RequireAuth(), auth.RequireHousehold())
@@ -28,7 +29,7 @@ func SetupRoutes(r *gin.RouterGroup) {
 func Migrate() {
 
 	if err := infra.DB.AutoMigrate(
-		&auth.User{}, &auth.Household{}, &auth.Membership{},
+		&auth.User{}, &auth.Household{}, &auth.Membership{}, &auth.ApiToken{},
 		&items.Item{}, &shopping.ListEntry{}, &events.Event{},
 	); err != nil {
 		panic(err)

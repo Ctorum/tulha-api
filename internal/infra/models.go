@@ -14,6 +14,7 @@ const (
 	PrefixUser       = "usr"
 	PrefixHousehold  = "house"
 	PrefixMembership = "mem"
+	PrefixApiToken   = "tok"
 )
 
 type TimestampMixin struct {
