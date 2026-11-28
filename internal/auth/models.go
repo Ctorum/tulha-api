@@ -2,8 +2,6 @@ package auth
 
 import "tulha-api/internal/infra"
 
-// RoleOwner pode remover membros e excluir a tulha; RoleMember só mexe nos
-// dados do dia a dia (itens, lista, eventos).
 const (
 	RoleOwner  = "owner"
 	RoleMember = "member"
@@ -28,8 +26,6 @@ type Household struct {
 
 func (Household) TableName() string { return "households" }
 
-// Membership liga um usuário a uma tulha. UserID é uniqueIndex: um usuário
-// só pode pertencer a uma tulha de cada vez.
 type Membership struct {
 	infra.TypeIDMixin
 	HouseholdID string    `json:"household_id" gorm:"not null;index"`

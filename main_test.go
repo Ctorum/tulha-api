@@ -37,10 +37,10 @@ func TestCORSConfig(t *testing.T) {
 		want   int
 	}{
 		{"http://localhost:3000", http.StatusOK},
-		{"http://10.1.14.172:3000", http.StatusOK}, // IP da rede, coberto pelo padrão
+		{"http://10.1.14.172:3000", http.StatusOK},
 		{"http://10.1.15.1:3000", http.StatusForbidden},
 		{"http://evil.example:3000", http.StatusForbidden},
-		{"", http.StatusOK}, // requisição sem CORS
+		{"", http.StatusOK},
 	}
 	for _, tc := range cases {
 		req := httptest.NewRequest(http.MethodGet, "/state", nil)
@@ -59,10 +59,6 @@ func TestCORSConfig(t *testing.T) {
 	}
 }
 
-// Regressão: toda rota autenticada recebe o header Authorization, então o
-// preflight precisa liberá-lo — senão o navegador bloqueia a chamada real
-// antes dela sair (curl não reproduz isso, só um browser de verdade aplica
-// CORS, por isso esse bug passou despercebido até ser testado num browser).
 func TestCORSConfig_AllowsAuthorizationHeader(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	t.Setenv("CORS_ORIGIN", "http://localhost:3000")

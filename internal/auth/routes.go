@@ -268,9 +268,6 @@ func GetHouseholdMeService(c *gin.Context) {
 	infra.OK(c, http.StatusOK, "Tulha encontrada", out)
 }
 
-// LeaveHouseholdService deixa um membro comum sair da própria tulha. O dono
-// não pode sair por aqui (precisa excluir a tulha, em DeleteHouseholdService),
-// senão a tulha ficaria sem dono.
 func LeaveHouseholdService(c *gin.Context) {
 	householdID := c.GetString(CtxHouseholdID)
 	userID := c.GetString(CtxUserID)
@@ -315,9 +312,6 @@ func RemoveMemberService(c *gin.Context) {
 	infra.OK(c, http.StatusOK, "Membro removido", nil)
 }
 
-// DeleteHouseholdService exclui a tulha; memberships, items, list_entries e
-// events caem junto via ON DELETE CASCADE (ver tags gorm dos respectivos
-// campos HouseholdID).
 func DeleteHouseholdService(c *gin.Context) {
 	householdID := c.GetString(CtxHouseholdID)
 	if err := infra.DB.Delete(&Household{}, "id = ?", householdID).Error; err != nil {

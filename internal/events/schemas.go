@@ -45,7 +45,7 @@ func (in *EventInput) Validate() error {
 
 type BucketOut struct {
 	Start     string `json:"start"`
-	End       string `json:"end"` // inclusivo
+	End       string `json:"end"`
 	Used      int    `json:"used"`
 	Discarded int    `json:"discarded"`
 }

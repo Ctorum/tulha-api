@@ -7,8 +7,6 @@ import (
 	"go.jetify.com/typeid/v2"
 )
 
-// Prefixos de TypeID (os IDs de items/list/events são gerados no cliente;
-// os de auth são gerados no servidor).
 const (
 	PrefixItem       = "item"
 	PrefixList       = "list"
@@ -27,7 +25,6 @@ type TypeIDMixin struct {
 	ID string `json:"id" gorm:"primaryKey;type:text"`
 }
 
-// ValidateTypeID confere que id é um TypeID válido com o prefixo esperado.
 func ValidateTypeID(id, prefix string) error {
 	tid, err := typeid.Parse(id)
 	if err != nil {

@@ -92,8 +92,6 @@ func TestParseToken_WrongAlgorithm(t *testing.T) {
 	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 
-	// "none" alg tampering: header diz alg=none, sem assinatura. ParseToken
-	// deve rejeitar porque o método não é HMAC.
 	claims := Claims{RegisteredClaims: jwt.RegisteredClaims{Subject: "usr_1"}}
 	token := jwt.NewWithClaims(jwt.SigningMethodNone, claims)
 	signed, err := token.SignedString(jwt.UnsafeAllowNoneSignatureType)

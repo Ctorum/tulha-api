@@ -43,10 +43,7 @@ func CreateEventService(c *gin.Context) {
 		ItemID:      in.ItemID, Name: in.Name, Section: in.Section, Unit: in.Unit,
 		Kind: in.Kind, Amount: items.Round2(in.Amount), OccurredAt: at,
 	}
-	// Idempotente pelo id: repetir o POST não duplica nem altera o evento.
-	// Se o id colidir com o de outra tulha, DoNothing não insere nada, e a
-	// busca abaixo (escopada por household) falha com ErrRecordNotFound em
-	// vez de devolver o evento alheio.
+
 	err := infra.DB.Clauses(clause.OnConflict{DoNothing: true}).Create(&ev).Error
 	if err == nil {
 		err = infra.DB.First(&ev, "id = ? AND household_id = ?", in.ID, householdID).Error
@@ -95,7 +92,7 @@ func GetConsumptionService(c *gin.Context) {
 			infra.BadRequest(c, errors.New("count deve ser um inteiro >= 1"))
 			return
 		}
-		count = min(n, MaxCount[period]) // acima do máximo, limita
+		count = min(n, MaxCount[period])
 	}
 
 	loc := Tz()

@@ -57,8 +57,6 @@ type UserOut struct {
 	Email string `json:"email"`
 }
 
-// HouseholdOut descreve a tulha atual do usuário. InviteCode só é
-// preenchido para o dono (omitempty some com ele pros membros).
 type HouseholdOut struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`
