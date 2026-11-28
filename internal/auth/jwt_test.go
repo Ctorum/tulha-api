@@ -8,7 +8,7 @@ import (
 )
 
 func TestGenerateAndParseToken(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-please-ignore")
+	t.Setenv("JWT_SECRET", "test-secret-please-ignore-32chars!!")
 	MustInitJWT()
 
 	tok, err := GenerateToken("usr_123", "house_456", RoleOwner)
@@ -25,7 +25,7 @@ func TestGenerateAndParseToken(t *testing.T) {
 }
 
 func TestGenerateToken_EmptyHousehold(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret")
+	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 
 	tok, err := GenerateToken("usr_1", "", "")
@@ -42,14 +42,14 @@ func TestGenerateToken_EmptyHousehold(t *testing.T) {
 }
 
 func TestParseToken_WrongSecret(t *testing.T) {
-	t.Setenv("JWT_SECRET", "secret-a")
+	t.Setenv("JWT_SECRET", "secret-a-needs-32-characters-min")
 	MustInitJWT()
 	tok, err := GenerateToken("usr_1", "", "")
 	if err != nil {
 		t.Fatalf("GenerateToken: %v", err)
 	}
 
-	t.Setenv("JWT_SECRET", "secret-b")
+	t.Setenv("JWT_SECRET", "secret-b-needs-32-characters-min")
 	MustInitJWT()
 	if _, err := ParseToken(tok); err == nil {
 		t.Fatal("token assinado com outro segredo deveria falhar")
@@ -57,7 +57,7 @@ func TestParseToken_WrongSecret(t *testing.T) {
 }
 
 func TestParseToken_Expired(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret")
+	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 
 	claims := Claims{
@@ -78,7 +78,7 @@ func TestParseToken_Expired(t *testing.T) {
 }
 
 func TestParseToken_Garbage(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret")
+	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 	if _, err := ParseToken("not-a-jwt"); err == nil {
 		t.Fatal("token malformado deveria falhar")
@@ -89,7 +89,7 @@ func TestParseToken_Garbage(t *testing.T) {
 }
 
 func TestParseToken_WrongAlgorithm(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret")
+	t.Setenv("JWT_SECRET", "test-secret-needs-32-chars-min!!")
 	MustInitJWT()
 
 	// "none" alg tampering: header diz alg=none, sem assinatura. ParseToken

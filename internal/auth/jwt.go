@@ -15,10 +15,14 @@ var jwtSecret []byte
 
 // MustInitJWT lê JWT_SECRET do ambiente e encerra o processo se faltar,
 // igual ao InitDatabase falhando rápido quando DATABASE_DSN está errado.
+// minSecretLen força um segredo com entropia mínima razoável (256 bits em
+// ASCII) — um segredo curto permite forjar tokens por força bruta offline.
+const minSecretLen = 32
+
 func MustInitJWT() {
 	s := os.Getenv("JWT_SECRET")
-	if s == "" {
-		log.Fatal("JWT_SECRET não definido")
+	if len(s) < minSecretLen {
+		log.Fatalf("JWT_SECRET precisa ter ao menos %d caracteres (ex: openssl rand -hex 32)", minSecretLen)
 	}
 	jwtSecret = []byte(s)
 }

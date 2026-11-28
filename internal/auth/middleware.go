@@ -16,6 +16,15 @@ const (
 	CtxRole        = "role"
 )
 
+// lookupMembership busca a associação atual do usuário. Var (não função) só
+// para que os testes possam trocá-la por um stub em vez de precisar de um
+// banco real — a produção sempre usa a implementação abaixo.
+var lookupMembership = func(userID string) (Membership, error) {
+	var m Membership
+	err := infra.DB.First(&m, "user_id = ?", userID).Error
+	return m, err
+}
+
 // RequireAuth exige um Bearer token válido e popula o contexto com os
 // claims. Nenhuma rota de dados deve ficar acessível sem passar por aqui.
 func RequireAuth() gin.HandlerFunc {
@@ -34,8 +43,18 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 		c.Set(CtxUserID, claims.Subject)
-		c.Set(CtxHouseholdID, claims.HouseholdID)
-		c.Set(CtxRole, claims.Role)
+
+		// household_id/role do token podem estar desatualizados (membro
+		// removido ou tulha excluída depois de emitido, token ainda não
+		// expirou) — a autorização sempre confere a associação atual no
+		// banco, nunca confia só no claim.
+		if m, err := lookupMembership(claims.Subject); err == nil {
+			c.Set(CtxHouseholdID, m.HouseholdID)
+			c.Set(CtxRole, m.Role)
+		} else {
+			c.Set(CtxHouseholdID, "")
+			c.Set(CtxRole, "")
+		}
 		c.Next()
 	}
 }
