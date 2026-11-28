@@ -21,6 +21,7 @@ func HouseholdRoutes(r *gin.RouterGroup) {
 	r.POST("", RequireAuth(), CreateHouseholdService)
 	r.POST("/join", RequireAuth(), JoinHouseholdService)
 	r.GET("/me", RequireAuth(), RequireHousehold(), GetHouseholdMeService)
+	r.DELETE("/me", RequireAuth(), RequireHousehold(), LeaveHouseholdService)
 	r.DELETE("/members/:user_id", RequireAuth(), RequireHousehold(), RequireOwner(), RemoveMemberService)
 	r.DELETE("", RequireAuth(), RequireHousehold(), RequireOwner(), DeleteHouseholdService)
 }
@@ -265,6 +266,31 @@ func GetHouseholdMeService(c *gin.Context) {
 		out.InviteCode = household.InviteCode
 	}
 	infra.OK(c, http.StatusOK, "Tulha encontrada", out)
+}
+
+// LeaveHouseholdService deixa um membro comum sair da própria tulha. O dono
+// não pode sair por aqui (precisa excluir a tulha, em DeleteHouseholdService),
+// senão a tulha ficaria sem dono.
+func LeaveHouseholdService(c *gin.Context) {
+	householdID := c.GetString(CtxHouseholdID)
+	userID := c.GetString(CtxUserID)
+	role := c.GetString(CtxRole)
+
+	if role == RoleOwner {
+		infra.Fail(c, http.StatusBadRequest, "Dono deve excluir a tulha em vez de sair", nil)
+		return
+	}
+
+	res := infra.DB.Where("household_id = ? AND user_id = ?", householdID, userID).Delete(&Membership{})
+	if res.Error != nil {
+		infra.Fail(c, http.StatusInternalServerError, "Falha ao sair da tulha", res.Error)
+		return
+	}
+	if res.RowsAffected == 0 {
+		infra.Fail(c, http.StatusNotFound, "Associação não encontrada", nil)
+		return
+	}
+	infra.OK(c, http.StatusOK, "Você saiu da tulha", nil)
 }
 
 func RemoveMemberService(c *gin.Context) {
