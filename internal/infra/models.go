@@ -7,11 +7,15 @@ import (
 	"go.jetify.com/typeid/v2"
 )
 
-// Prefixos de TypeID (os IDs são gerados no cliente).
+// Prefixos de TypeID (os IDs de items/list/events são gerados no cliente;
+// os de auth são gerados no servidor).
 const (
-	PrefixItem  = "item"
-	PrefixList  = "list"
-	PrefixEvent = "evt"
+	PrefixItem       = "item"
+	PrefixList       = "list"
+	PrefixEvent      = "evt"
+	PrefixUser       = "usr"
+	PrefixHousehold  = "house"
+	PrefixMembership = "mem"
 )
 
 type TimestampMixin struct {
