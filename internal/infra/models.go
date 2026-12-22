@@ -11,6 +11,7 @@ const (
 	PrefixItem       = "item"
 	PrefixList       = "list"
 	PrefixEvent      = "evt"
+	PrefixRecipe     = "recipe"
 	PrefixUser       = "usr"
 	PrefixHousehold  = "house"
 	PrefixMembership = "mem"

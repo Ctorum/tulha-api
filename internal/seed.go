@@ -11,6 +11,7 @@ import (
 	"tulha-api/internal/events"
 	"tulha-api/internal/infra"
 	"tulha-api/internal/items"
+	"tulha-api/internal/recipes"
 	"tulha-api/internal/shopping"
 )
 
@@ -114,8 +115,48 @@ func SeedDemo() {
 		}
 	}
 
+	idFor := func(name string) *string {
+		for _, it := range its {
+			if it.Name == name {
+				id := it.ID
+				return &id
+			}
+		}
+		return nil
+	}
+	ing := func(name, unit string, qty float64) recipes.Ingredient {
+		return recipes.Ingredient{Name: name, Qty: qty, Unit: unit, ItemID: idFor(name)}
+	}
+	rcs := []recipes.Recipe{
+		{
+			TypeIDMixin: infra.TypeIDMixin{ID: newID(infra.PrefixRecipe)},
+			Name:        "Arroz com feijão", Servings: 4,
+			Instructions: "Refogue o alho no óleo.\nJunte o arroz e doure por 2 minutos.\nAdicione água fervente e sal, cozinhe até secar.\nEsquente o feijão à parte e sirva junto.",
+			Ingredients: recipes.Ingredients{
+				ing("Arroz", "pct", 1), ing("Feijão carioca", "pct", 1),
+			},
+		},
+		{
+			TypeIDMixin: infra.TypeIDMixin{ID: newID(infra.PrefixRecipe)},
+			Name:        "Omelete simples", Servings: 2,
+			Instructions: "Bata os ovos com uma pitada de sal.\nDerreta a manteiga na frigideira em fogo baixo.\nDespeje os ovos e cubra com o queijo picado.\nDobre ao meio quando firmar embaixo.",
+			Ingredients: recipes.Ingredients{
+				ing("Ovos", "un", 3), ing("Queijo minas", "un", 0.5), ing("Manteiga", "pote", 0.2),
+			},
+		},
+		{
+			TypeIDMixin: infra.TypeIDMixin{ID: newID(infra.PrefixRecipe)},
+			Name:        "Bolo de cenoura", Servings: 8,
+			Instructions: "Bata no liquidificador os ovos, o óleo e a cenoura.\nMisture com a farinha, o açúcar e o fermento.\nAsse em forno médio por 40 minutos.",
+			Ingredients: recipes.Ingredients{
+				ing("Ovos", "un", 3), ing("Cenoura", "kg", 0.5), ing("Farinha de trigo", "pct", 1),
+				ing("Açúcar", "pct", 1), ing("Fermento", "un", 1),
+			},
+		},
+	}
+
 	err := infra.DB.Transaction(func(tx *gorm.DB) error {
-		for _, v := range []any{&its, &list, &evs} {
+		for _, v := range []any{&its, &list, &evs, &rcs} {
 			if err := tx.Create(v).Error; err != nil {
 				return err
 			}
@@ -126,5 +167,5 @@ func SeedDemo() {
 		log.Printf("Seed failed: %v", err)
 		return
 	}
-	log.Printf("Seed: %d items, %d list entries, %d events", len(its), len(list), len(evs))
+	log.Printf("Seed: %d items, %d list entries, %d events, %d recipes", len(its), len(list), len(evs), len(rcs))
 }
